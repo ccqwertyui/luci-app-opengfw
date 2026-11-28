@@ -1,98 +1,73 @@
 # luci-app-opengfw
 
-OpenGFW 是一个基于 Linux Netfilter NFQUEUE 的高性能、灵活的深度报文检测 (DPI) 与流量过滤引擎。  
-本项目是专为 **OpenWrt** 与 **iStoreOS** 打造的独立可视化管理控制面板（WebUI & LuCI 插件）。
+OpenGFW 是基于 Linux Netfilter NFQUEUE 的深度报文检测（DPI）与流量过滤引擎。  
+本项目是面向 **OpenWrt** 与 **iStoreOS** 的可视化管理控制面板（WebUI 与 LuCI 插件），内置对应架构的 OpenGFW 核心与面板程序。
 
 ---
 
-## 📢 最新版本 v1.1.2-16 更新说明
+## 最新版本 v1.2.0-26 更新内容
 
-对比上一版本（v1.1.2-14），本次更新主要包含以下两大改进：
+对比上一版本（v1.1.2-16），主要新增与调整如下：
 
-### 1. 传统 VPN 协议识别与阻断管控
-- **新增传统 VPN 协议按钮**：控制面板新增 WireGuard、IPsec、OpenVPN 等传统 VPN 协议卡片，支持一键切换【阻断 / 透视 / 未启用】；
-- **修复底层漏网问题**：移除了底层防火墙对常见 VPN 端口的默认放行规则，避免流量绕过过滤，确保阻断严格生效；
-- **端口放行与设备策略联动**：支持自定义放行端口（支持多端口与端口段），并可针对局域网指定设备设置独立的放行规则。
-
-### 2. 控制面板 UI 界面优化
-- **按钮统一单行排版**：修复了按钮文字被挤压换行的问题，操作按钮统一单行排列，界面更整洁紧凑；
-- **状态标签独立外框**：为右上角“阻断生效中 / 透视中”状态增加了独立外框，杜绝与文字挤在一起；
-- **界面字体渲染美化**：优化字体显示，消除粗糙锯齿感，视觉更清爽；
-- **英文语言完整适配**：修复切换英文模式时透视看板仍有中文残留的问题。
+- **支持 OpenWrt 25.12+ 与通用安装**：提供原生 `.apk`（APKv3）安装包以及兼容 `apk` / `opkg` 的 `.run` 通用安装包；
+- **Reality 伪装检测与 3D 流量地球**：展示外联节点归属地、ASN 与协议状态，支持核验 TLS SNI 与节点归属是否一致，Fake-IP 环境下支持 DoH 兜底核验；
+- **三种防御模式切换**：支持「旁路观察」「智能过滤」「全局防御」切换，旁路观察下黑名单状态明确标记为已挂起；
+- **高危机房 ASN 库管理**：内置 34 条高危 IDC ASN（支持总开关与逐条开关）并独立提供自定义 ASN 库，支持单条维护、`.txt`/`.csv`/`.json` 批量导入及导出，移除宽泛关键字匹配以避免误判国内运营商 IDC；
+- **流量卸载一键开关**：自动检测软件/硬件 Flow Offloading 与 Turbo ACC，支持一键关闭（自动备份配置）或恢复，避免流量绕过 NFQUEUE；
+- **协议识别与设备策略完善**：细化 Shadowsocks、VMess、Trojan、Reality、WireGuard、OpenVPN、SSH、QUIC 审计归类，局域网设备策略支持 IPv4/IPv6、CIDR 网段和地址范围。
 
 ---
 
-## 📦 安装包下载
+## 安装包下载
 
-| 硬件架构 | 最新正式版 (v1.1.2-16 推荐) | 历史稳定版 (v1.1.2-14 保留) | 适用设备举例 |
-| :--- | :--- | :--- | :--- |
-| **x86_64** | [luci-app-opengfw_1.1.2-16_x86_64.ipk](luci-app-opengfw_1.1.2-16_x86_64.ipk) | [luci-app-opengfw_1.1.2-14_x86_64.ipk](luci-app-opengfw_1.1.2-14_x86_64.ipk) | Intel / AMD 工控机软路由、J4125、N100、虚拟机（PVE / ESXi） |
-| **ARM64** | [luci-app-opengfw_1.1.2-16_aarch64_generic.ipk](luci-app-opengfw_1.1.2-16_aarch64_generic.ipk) | [luci-app-opengfw_1.1.2-14_aarch64_generic.ipk](luci-app-opengfw_1.1.2-14_aarch64_generic.ipk) | NanoPi R4S / R5S / 友善系列 / 树莓派 4 / 斐讯 N1 等 |
-| **通用版** | [luci-app-opengfw_1.1.2-16_all.ipk](luci-app-opengfw_1.1.2-16_all.ipk) | [luci-app-opengfw_1.1.2-14_all.ipk](luci-app-opengfw_1.1.2-14_all.ipk) | 跨架构通用安装包 |
+| 硬件架构 | 最新版 `.run`（推荐，兼容 apk / opkg） | 最新版 `.apk`（OpenWrt / iStoreOS 25.12+） | 历史版 `.ipk`（v1.1.2-16） | 适用设备 |
+| :--- | :--- | :--- | :--- | :--- |
+| **x86_64** | [v1.2.0-26 x86_64.run](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.2.0-26/luci-app-opengfw_1.2.0-26_x86_64.run) | [v1.2.0-26 x86_64.apk](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.2.0-26/luci-app-opengfw_1.2.0-26_x86_64.apk) | [v1.1.2-16 x86_64.ipk](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.1.2-16/luci-app-opengfw_1.1.2-16_x86_64.ipk) | x86 软路由、工控机（J4125 / N100 等）、虚拟机 |
+| **ARM64** | [v1.2.0-26 aarch64.run](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.2.0-26/luci-app-opengfw_1.2.0-26_aarch64_generic.run) | [v1.2.0-26 aarch64.apk](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.2.0-26/luci-app-opengfw_1.2.0-26_aarch64_generic.apk) | [v1.1.2-16 aarch64.ipk](https://github.com/ccqwertyui/luci-app-opengfw/releases/download/v1.1.2-16/luci-app-opengfw_1.1.2-16_aarch64_generic.ipk) | NanoPi R4S / R5S / R6S、MT798x、树莓派 4/5 等 |
 
-> 💡 您也可以直接前往页面右侧 👉 **[Releases 发行页面](../../releases)** 查看全部历史版本与发布记录。
-
----
-
-## 📌 致谢与原创声明
-
-- **底层核心引擎原创**：本项目底层所依托的 OpenGFW 流量分析与特征过滤引擎由 **[Apernet 团队](https://github.com/apernet)**（项目仓库：[apernet/OpenGFW](https://github.com/apernet/OpenGFW)）原创开发并开源。在此向 Apernet 团队及 OpenGFW 项目的所有贡献者致以崇高的敬意与感谢！
-- **本项目定位**：本项目（`luci-app-opengfw` / `opengfw-dashboard`）是为 OpenGFW 核心引擎开发的第三方可视化管理面板与 OpenWrt 适配系统，旨在为家庭软路由、工控机与小型网关用户提供开箱即用、直观易操作的配置界面与实时审计能力。
+全部历史版本与校验值请前往 **[Releases 页面](../../releases)** 查看。
 
 ---
 
-## 🛠️ 主要功能介绍
+## 主要功能
 
-### 1. 核心运行状态与实时数据监控
-- 实时显示 OpenGFW 核心进程运行状态、进程 PID、运行时长与系统负载；
-- 统计已处理数据包总数、已阻断数据包数、透视分析数、DNS 篡改数以及各类特定特征协议的拦截计数；
-- 支持一键启动、停止、重启核心，以及免断网规则热重载（SIGHUP）。
-
-### 2. 深度协议特征识别与防护 (Protocol Shield)
-利用 OpenGFW 强大的分析器能力，对应用层深度协议进行识别与管控：
-- **Shadowsocks / 裸 VMess+TCP (FET)**：基于全密文高熵识别算法（FET），检测并阻断无握手特征的纯对称加密全密文代理流量；
-- **Trojan / VMess+TLS 伪装代理**：基于多阶数据包长度序列决策树状态机，深度识别伪装成普通 HTTPS 网站的 TLS-in-TLS 与 WebSocket 嵌套代理隧道；
-- **SSH 远程终端连接**：识别内网设备发起的对外 SSH 握手并可按策略阻断未授权加密会话；
-- **WireGuard / IPsec / OpenVPN**：深度识别基于 UDP 的 VPN 隧道握手报文，支持毫秒级特征熔断；
-- **DNS 投毒与重定向 (Modifier)**：支持将被拦截域名的 DNS 查询结果实时劫持修改为 `0.0.0.0` 或指定应答 IP。
-
-### 3. 三大运行模式一键切换
-- **智能过滤**：按用户配置的规则库阻断黑名单域名、IP 与高危特征流，常规正常网络业务无感放行；
-- **旁路观察**：仅对网络流量进行深度解析与透视记录，不执行丢包与切断操作，适用于网络行为审计与策略上线前评估；
-- **全局防御**：全量开启针对高危加密穿透协议与异常特征流的严格封锁。
-
-### 4. 实时协议透视与行为审计看板
-- **实时会话流捕获**：毫秒级展示内网客户端发起的网络连接（源 IP:端口、目标 IP:端口、精准协议类型、处置动作、命中规则等）；
-- **多维度检索与过滤**：支持按协议类型筛选、按动作筛选，支持 IP 与端口关键字即时搜索；
-- **一键快捷联动策略**：在审计流中发现异常节点 IP 时，可直接点击行末的【+加白】或【-阻断】按钮，一键调出规则抽屉快速下发策略；
-- **纯内存安全存储**：日志与审计记录 100% 保存在内存环形缓冲区中，**不对路由器 TF 卡或 EMMC 闪存产生读写 I/O**，保护存储芯片寿命。
-
-### 5. 域名与设备策略管理
-- 支持对 HTTP Host、HTTPS SNI 以及 DNS 请求域名进行细粒度管控（支持泛域名 `*.example.com`）；
-- 支持黑白名单策略，支持按设备 IP / CIDR 网段独立绑定放行与阻断端口。
-
-### 6. 软路由底层防火墙智能联动
-- **自动双栈适配**：自动识别 OpenWrt / iStoreOS 系统的防火墙框架，完美兼容现代 `nftables (fw4)` 与传统 `iptables`；
-- **NFQUEUE 智能接管**：自动在转发链中注入队列处理规则；
-- **Bypass 保护机制**：当核心未启动或重载时，防火墙自动开启旁路绕行，确保局域网基础网络绝不断网。
+1. **运行状态与流量统计**：查看 OpenGFW 进程状态、PID、运行时长及各类协议的放行/拦截计数，支持启动、停止、重启与规则热重载。
+2. **协议识别与管控**：支持 Shadowsocks、VMess、Trojan、Reality、WireGuard、OpenVPN、SSH、QUIC 等协议的审计或阻断，支持按协议配置放行端口。
+3. **3D 地球与实时审计看板**：实时查看局域网外联记录（源/目标 IP、端口、ASN、归属地、SNI、协议与动作），支持筛选搜索和快捷加白/阻断；审计日志存放在内存环形缓冲区中，不写入闪存。
+4. **域名与设备策略**：支持 HTTP Host、HTTPS SNI 与 DNS 域名的黑白名单及通配符匹配；支持按设备 IPv4 / IPv6、CIDR 网段或地址范围配置策略，支持 DNS 重定向。
+5. **高危 ASN 库与 GeoIP 管理**：内置高危 IDC ASN 库可按需开关，支持自定义 ASN 批量导入导出及自定义 IP 段归属地覆盖。
+6. **防火墙适配与流量卸载检测**：自动适配 `nftables (fw4)` 与 `iptables`，核心未启动或重载时自动旁路绕行避免断网；支持检测并一键开关 Flow Offloading / Turbo ACC。
+7. **多语言界面**：支持简体中文、繁體中文和 English 切换。
 
 ---
 
-## 🚀 安装方法
+## 安装方法
 
-### 方式一：Web 界面安装（推荐）
-1. 在上方表格中点击下载适合您设备架构的 `.ipk` 文件；
-2. 登录路由器管理后台：
-   - **iStoreOS**：进入 **系统 -> 文件传输**（或 **iStore 软件中心 -> 手动安装**），上传 `.ipk` 文件并点击“安装”；
-   - **OpenWrt**：进入 **系统 -> 软件包 -> 上传软件包**，上传并执行安装；
-3. 刷新页面，即可在顶部菜单或服务列表中看到 **OpenGFW**。
+### 方式一：`.run` 通用安装包（推荐）
+兼容使用 `apk` 的新版本固件（OpenWrt / iStoreOS 25.12+）以及使用 `opkg` 的旧版本固件：
+- **iStoreOS 网页端**：打开 **iStore 软件中心 -> 手动安装**，上传对应架构的 `.run` 文件执行安装；
+- **SSH 命令行**：上传安装包至 `/tmp` 目录后运行：
+  ```bash
+  sh /tmp/luci-app-opengfw_1.2.0-26_*.run
+  ```
 
-### 方式二：终端命令行安装
+### 方式二：`.apk` 原生安装包（OpenWrt / iStoreOS 25.12+）
+上传对应架构的 `.apk` 文件至 `/tmp` 目录后运行：
 ```bash
-# 上传 ipk 至路由器的 /tmp 目录
-opkg update
-opkg install /tmp/luci-app-opengfw_1.1.2-16_*.ipk
+apk add --allow-untrusted /tmp/luci-app-opengfw_1.2.0-26_*.apk
+```
 
-# 启用并启动服务
-/etc/init.d/opengfw enable
-/etc/init.d/opengfw restart
+### 访问面板
+- **直接访问**：`http://路由器IP:9880`
+- **LuCI 菜单**：登录路由器后台，在「服务 -> OpenGFW」中打开
+
+---
+
+## 致谢与说明
+
+- **底层核心引擎**：本项目所使用的 OpenGFW 流量分析与过滤引擎由 **[Apernet 团队](https://github.com/apernet)**（[apernet/OpenGFW](https://github.com/apernet/OpenGFW)）开源开发。
+- **本项目定位**：`luci-app-opengfw` 为 OpenGFW 的第三方可视化管理面板及 OpenWrt / iStoreOS 打包适配项目。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 开源。OpenGFW 核心引擎的著作权及许可协议归 [Apernet 团队](https://github.com/apernet/OpenGFW) 所有。
